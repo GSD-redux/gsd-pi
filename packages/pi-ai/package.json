@@ -72,6 +72,7 @@
     "generate-models": "node scripts/generate-models.ts",
     "generate-image-models": "node scripts/generate-image-models.ts",
     "generate": "pnpm run generate-models && pnpm run generate-image-models",
+    "test": "PI_TEST_OFFLINE=1 node ../../scripts/run-with-pi-source-register.mjs pnpm exec vitest run && PI_TEST_OFFLINE=1 node ../../scripts/run-with-pi-source-register.mjs node --experimental-strip-types --test src/utils/tests/normalize-tool-arguments.test.ts",
     "build": "node ../../scripts/clean-package-dist.cjs && tsc -p tsconfig.json --incremental false"
   },
   "dependencies": {

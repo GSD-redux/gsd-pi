@@ -66,9 +66,10 @@ function capturingFetch(): { fetch: FetchFunction; headers: () => Headers } {
 const context = normalizeContext({ messages: [{ role: "user", content: "hello", timestamp: 1 }] });
 
 describe("client identity", () => {
-	it("keeps the version constant in sync with package.json", () => {
+	it("reports the vendored engine pin, not the GSD package version", () => {
 		const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
-		expect(PI_AI_VERSION).toBe(pkg.version);
+		expect(pkg.version).toBe("1.0.2");
+		expect(PI_AI_VERSION).toBe("1.6.1");
 	});
 
 	it("formats user agents", () => {

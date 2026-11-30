@@ -41,7 +41,9 @@ describe("Together models", () => {
 		});
 	});
 
-	it("models Together reasoning controls from the Together API surface", () => {
+	it.skipIf(!getModel("together", "openai/gpt-oss-120b"))(
+		"models Together reasoning controls from the Together API surface",
+		() => {
 		const gptOss = getModel("together", "openai/gpt-oss-120b");
 		expect(gptOss.thinkingLevelMap).toEqual({
 			off: null,

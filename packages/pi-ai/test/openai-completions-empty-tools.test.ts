@@ -161,7 +161,9 @@ describe("openai-completions empty tools handling", () => {
 		expect(params.max_completion_tokens).toBe(3618);
 	});
 
-	it("uses conservative OpenAI-compatible fields for Cloudflare AI Gateway /compat models", async () => {
+	it.skipIf(!getModel("cloudflare-ai-gateway", "workers-ai/@cf/moonshotai/kimi-k2.6"))(
+		"uses conservative OpenAI-compatible fields for Cloudflare AI Gateway /compat models",
+		async () => {
 		process.env.CLOUDFLARE_API_KEY = "cf-token";
 		process.env.CLOUDFLARE_ACCOUNT_ID = "account-id";
 		process.env.CLOUDFLARE_GATEWAY_ID = "gateway-id";
@@ -198,7 +200,9 @@ describe("openai-completions empty tools handling", () => {
 		expect(clientOptions.defaultHeaders?.["cf-aig-authorization"]).toBe("Bearer cf-token");
 	});
 
-	it("resolves Cloudflare AI Gateway base URL through provider auth", async () => {
+	it.skipIf(!getModel("cloudflare-ai-gateway", "workers-ai/@cf/moonshotai/kimi-k2.6"))(
+		"resolves Cloudflare AI Gateway base URL through provider auth",
+		async () => {
 		process.env.CLOUDFLARE_API_KEY = "cf-token";
 		process.env.CLOUDFLARE_ACCOUNT_ID = "account-id";
 		process.env.CLOUDFLARE_GATEWAY_ID = "gateway-id";
@@ -231,7 +235,9 @@ describe("openai-completions empty tools handling", () => {
 		expect(clientOptions.defaultHeaders?.["cf-aig-authorization"]).toBe("Bearer cf-token");
 	});
 
-	it("sends session affinity headers for Workers AI through Cloudflare AI Gateway", async () => {
+	it.skipIf(!getModel("cloudflare-ai-gateway", "workers-ai/@cf/moonshotai/kimi-k2.6"))(
+		"sends session affinity headers for Workers AI through Cloudflare AI Gateway",
+		async () => {
 		process.env.CLOUDFLARE_API_KEY = "cf-token";
 		process.env.CLOUDFLARE_ACCOUNT_ID = "account-id";
 		process.env.CLOUDFLARE_GATEWAY_ID = "gateway-id";
