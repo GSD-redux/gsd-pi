@@ -10,6 +10,8 @@ export default defineConfig({
 		testTimeout: 30000, // 30 seconds for API calls
 		reporters: process.env.GITHUB_ACTIONS ? ["dot", "github-actions"] : ["dot"],
 		silent: "passed-only",
+		// node:test file. The package test script runs it with node --test.
+		exclude: ["**/node_modules/**", "**/.git/**", "src/utils/tests/**"],
 	},
 	resolve: {
 		alias: [{ find: /^@gsd\/pi-telemetry$/, replacement: telemetrySrcIndex }],

@@ -83,10 +83,15 @@ Disposition of every allowlisted overlay file after the v1.6.1 pin.
 | `packages/pi-ai/src/utils/normalize-tool-result-content.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/utils/repair-tool-json.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/utils/string-enum.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
+| `packages/pi-ai/src/utils/version.ts` | keep-overlay | User-agent reports the v1.6.1 engine pin, not the GSD package version | no |
 | `packages/pi-ai/src/utils/tests/normalize-tool-arguments.test.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/utils/validation.ts` | keep-overlay | Call normalizeToolArguments before schema validation | no |
 | `packages/pi-ai/test/cache-retention.test.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
+| `packages/pi-ai/test/identity.test.ts` | keep-overlay | Locks the user-agent to the v1.6.1 engine pin | no |
 | `packages/pi-ai/test/google-shared-convert-tools.test.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
+| `packages/pi-ai/test/openai-completions-empty-tools.test.ts` | keep-overlay | Skip Cloudflare gateway cases whose model is absent from the generated shard | no |
+| `packages/pi-ai/test/qwen-token-plan-models.test.ts` | keep-overlay | Individual text list matches the generated shard, which omits qwen4-max-preview | no |
+| `packages/pi-ai/test/together-models.test.ts` | keep-overlay | Skip Together gpt-oss-120b until the generated shard lists it | no |
 | `packages/pi-coding-agent/src/config.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/artifact-manager.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/auth-storage.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |

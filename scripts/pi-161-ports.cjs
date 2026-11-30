@@ -185,36 +185,7 @@ function buildClaudeSchemaModule(overlay) {
 function portGoogleShared(content, overlay) {
   let next = content
   let applied = false
-  if (!next.includes('SKIP_THOUGHT_SIGNATURE_VALIDATOR')) {
-    const withSentinel = next.replace(
-      'const base64SignaturePattern = /^[A-Za-z0-9+/]+={0,2}$/;\n',
-      'const base64SignaturePattern = /^[A-Za-z0-9+/]+={0,2}$/;\nconst SKIP_THOUGHT_SIGNATURE_VALIDATOR = "skip_thought_signature_validator";\n',
-    ).replace(
-      `const thoughtSignature = resolveThoughtSignature(isSameProviderAndModel, block.thoughtSignature);
-					const part: Part = {
-						functionCall: {
-							name: block.name,
-							args: block.arguments ?? {},
-							...(requiresToolCallId(model.id) ? { id: block.id } : {}),
-						},
-						...(thoughtSignature && { thoughtSignature }),
-					};`,
-      `const thoughtSignature = resolveThoughtSignature(isSameProviderAndModel, block.thoughtSignature);
-					const effectiveSignature =
-						thoughtSignature ??
-						(getGeminiMajorVersion(model.id) === 3 ? SKIP_THOUGHT_SIGNATURE_VALIDATOR : undefined);
-					const part: Part = {
-						functionCall: {
-							name: block.name,
-							args: block.arguments ?? {},
-							...(requiresToolCallId(model.id) ? { id: block.id } : {}),
-						},
-						...(effectiveSignature && { thoughtSignature: effectiveSignature }),
-					};`,
-    )
-    applied = withSentinel !== next
-    next = withSentinel
-  }
+  // Do not put skip_thought_signature_validator back. v1.6.1 stopped sending it (#4032).
   if (!next.includes('toClaudeInputSchemaRoot') && overlay && buildClaudeSchemaModule(overlay)) {
     const patched = next.replace(
       '? { parameters: sanitizeForOpenApi(parameters as unknown) }',

@@ -64,7 +64,9 @@ v0.75.5 (`89ba72c`, the pin before the v1.6.1 move) is used only to tell a GSD-o
 
 ## Files that block moving the pin
 
-A file blocks the pin when the overlay cannot be dropped and cannot be copied onto the same v1.6.1 path. That is every `conflict` row, plus `missing-upstream` rows that are a fork of a module v1.6.1 still ships somewhere else.
+Historical. The pin is already **v1.6.1** ([#3211](https://github.com/open-gsd/gsd-pi/pull/3211)). This list is the pre-move conflict set. Those paths were kept through host shims in that vendor, not left as open blockers. Do not treat the list as work that still has to happen before the pin can move.
+
+A file was marked as blocking the pin when the overlay could not be dropped and could not be copied onto the same v1.6.1 path. That was every `conflict` row, plus `missing-upstream` rows that were a fork of a module v1.6.1 still ships somewhere else.
 
 `still-needed` tests are insertions on files that still exist; port the cases, they are not same-area merges. `session-cwd.ts` (`upstream-now`) can be dropped. The other `missing-upstream` files were in neither v0.75.5 nor v1.6.1; they stay extra files and do not block the checkout.
 

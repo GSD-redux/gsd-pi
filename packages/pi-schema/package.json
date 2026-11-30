@@ -21,6 +21,7 @@
     }
   },
   "scripts": {
+    "test": "node ../../scripts/run-with-pi-source-register.mjs pnpm exec vitest run",
     "build": "node ../../scripts/clean-package-dist.cjs && tsc -p tsconfig.json --incremental false"
   },
   "dependencies": {

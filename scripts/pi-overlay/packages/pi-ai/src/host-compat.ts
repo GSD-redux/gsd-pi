@@ -15,7 +15,8 @@ export {
 	streamSimpleOpenAIResponses,
 } from "./legacy-api-aliases.js";
 export { clampThinkingLevel, getSupportedThinkingLevels } from "./models.js";
-export { convertTools } from "./api/google-shared.js";
+// convertTools stays on @gsd/pi-ai/api/google-shared.js. Re-exporting it here
+// loads @google/genai from the package root and breaks the v1.6.1 lazy SDK split.
 export {
 	isModelsCatalog,
 	isModelsCatalogOverlay,

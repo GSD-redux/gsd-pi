@@ -154,7 +154,8 @@ describe("google-shared convertTools", () => {
 			type: "object",
 			properties: {
 				refProp: {
-					$ref: "#/$defs/someDef",
+					// Legacy `parameters` (useParameters) goes through the Claude input-schema
+					// shim, which drops $ref. Cloud Code Assist rejects that key.
 					type: "string",
 				},
 			},
