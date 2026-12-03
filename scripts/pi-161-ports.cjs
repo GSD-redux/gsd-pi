@@ -203,8 +203,9 @@ function portGoogleShared(content, overlay) {
 }
 
 function portSettingsSchema(content) {
-  if (content.includes('export type AdaptiveTuiMode')) return { content, applied: false }
-  let next = content.replace(
+  let next = content
+  if (!content.includes('export type AdaptiveTuiMode')) {
+  next = next.replace(
     '\ttrueColor: Type.Optional(Type.Union([Type.Boolean(), Type.Literal("auto")])),\n});',
     `\tadaptiveMode: Type.Optional(
 \t\tType.Union(
@@ -274,12 +275,15 @@ export interface FallbackSettings {
 }
 `,
   )
+  }
+  next = appendHostSettingsSchema(next)
   return { content: next, applied: next !== content }
 }
 
 function portSettingsManager(content) {
-  if (content.includes('getCacheRetention(')) return { content, applied: false }
-  let next = content.replace(
+  let next = content
+  if (!content.includes('getCacheRetention(')) {
+  next = next.replace(
     '\tTuiMode,\n\tWarningSettings,\n} from "./settings-schema.ts";',
     '\tAdaptiveTuiMode,\n\tCacheRetentionSetting,\n\tFallbackChainEntry,\n\tFallbackSettings,\n\tMemorySettings,\n\tTuiMode,\n\tWarningSettings,\n} from "./settings-schema.ts";',
   )
@@ -338,7 +342,80 @@ function portSettingsManager(content) {
 		};
 	}`,
   )
+  }
+  next = appendHostSettingsAccessors(next)
   return { content: next, applied: next !== content }
+}
+
+function appendHostSettingsSchema(content) {
+  let next = content
+  const cacheRetention = `\t\tcacheRetention: Type.Optional(
+\t\t\tType.Union([Type.Literal("none"), Type.Literal("short"), Type.Literal("long")], {
+\t\t\t\tdescription: "Prompt cache TTL. long survives gaps longer than five minutes.",
+\t\t\t}),
+\t\t),`
+  if (!next.includes('respectGitignoreInPicker:') && next.includes(cacheRetention)) {
+    next = next.replace(
+      cacheRetention,
+      `${cacheRetention}
+\t\ttimestampFormat: Type.Optional(
+\t\t\tType.Union([Type.Literal("date-time-iso"), Type.Literal("date-time-us")], {
+\t\t\t\tdescription: "Clock format shown on chat timestamps.",
+\t\t\t}),
+\t\t),
+\t\trespectGitignoreInPicker: Type.Optional(
+\t\t\tType.Boolean({
+\t\t\t\tdescription: "File picker omits gitignored paths.",
+\t\t\t\tdefault: true,
+\t\t\t}),
+\t\t),`,
+    )
+  }
+  if (
+    !next.includes('export type TimestampFormat') &&
+    next.includes('export type CacheRetentionSetting = "none" | "short" | "long";')
+  ) {
+    next = next.replace(
+      'export type CacheRetentionSetting = "none" | "short" | "long";',
+      'export type CacheRetentionSetting = "none" | "short" | "long";\nexport type TimestampFormat = "date-time-iso" | "date-time-us";',
+    )
+  }
+  return next
+}
+
+function appendHostSettingsAccessors(content) {
+  if (content.includes('getRespectGitignoreInPicker(')) return content
+  const anchor = `\tsetAdaptiveMode(mode: AdaptiveTuiMode): void {
+\t\tif (!this.globalSettings.terminal) this.globalSettings.terminal = {};
+\t\tthis.globalSettings.terminal.adaptiveMode = mode;
+\t\tthis.markModified("terminal", "adaptiveMode");
+\t\tthis.save();
+\t}`
+  if (!content.includes(anchor)) return content
+  return content.replace(
+    anchor,
+    `${anchor}
+
+\tgetTimestampFormat(): "date-time-iso" | "date-time-us" {
+\t\treturn this.settings.timestampFormat ?? "date-time-iso";
+\t}
+
+\tsetTimestampFormat(format: "date-time-iso" | "date-time-us"): void {
+\t\tthis.globalSettings.timestampFormat = format;
+\t\tthis.markModified("timestampFormat");
+\t\tthis.save();
+\t}
+
+\tgetRespectGitignoreInPicker(): boolean {
+\t\treturn this.settings.respectGitignoreInPicker ?? true;
+\t}
+
+\tsetRespectGitignoreInPicker(value: boolean): void {
+\t\tthis.globalSettings.respectGitignoreInPicker = value;
+\t\tthis.markModified("respectGitignoreInPicker");
+\t\tthis.save();
+\t}`,
+  )
 }
 
 function portThemeHighlight(content, overlayTheme) {

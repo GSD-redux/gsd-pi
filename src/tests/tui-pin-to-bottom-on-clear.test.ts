@@ -72,6 +72,27 @@ class StaticLinesComponent implements Component {
 }
 
 describe("TUI pin-to-bottom on clear", () => {
+  it("scrolls a painted screen into history and clears the frame", () => {
+    const terminal = new ResizableMockTerminal(6);
+    const tui = new TuiMainScreen(terminal, false);
+    tui.addChild(new StaticLinesComponent(["hello"]));
+    (tui as any).doRender();
+    terminal.writtenData = [];
+
+    tui.retireScreenToScrollback();
+
+    const frame = terminal.writtenData.join("");
+    assert.ok(frame.includes("\n".repeat(6)), `expected a full-height scroll, got ${JSON.stringify(frame)}`);
+    assert.strictEqual((tui as any).previousLines.length, 0);
+  });
+
+  it("leaves the terminal alone when nothing has been painted", () => {
+    const terminal = new ResizableMockTerminal(6);
+    const tui = new TuiMainScreen(terminal, false);
+    tui.retireScreenToScrollback();
+    assert.strictEqual(terminal.writtenData.length, 0);
+  });
+
   it("anchors short first renders to the terminal bottom", () => {
     const terminal = new ResizableMockTerminal(20);
     const tui = new TuiMainScreen(terminal, false);

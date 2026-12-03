@@ -2300,4 +2300,12 @@ export class SessionManager {
 			this._bankExternalUsage(record.key, record.snapshot);
 		}
 	}
+
+	/**
+	 * Resume status used to flag a session that ended mid-turn.
+	 * The v1.6.1 session file has no interrupted flag, so this stays false.
+	 */
+	wasInterrupted(): boolean {
+		return false;
+	}
 }

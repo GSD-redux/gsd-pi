@@ -581,6 +581,8 @@ export interface TUI extends Component {
 	stop(options?: TuiStopOptions): void;
 	renderNow(force?: boolean): void;
 	requestRender(force?: boolean): void;
+	/** Scroll the painted screen into terminal history and request a fresh frame. */
+	retireScreenToScrollback(): void;
 	addInputListener(listener: TuiInputListener): () => void;
 	removeInputListener(listener: TuiInputListener): void;
 	onTerminalColorSchemeChange(listener: (scheme: TerminalColorScheme) => void): () => void;
@@ -1172,6 +1174,8 @@ export abstract class TuiBase extends Container implements TUI {
 		this.lastRenderAt = performance.now();
 		this.doRender();
 	}
+
+	retireScreenToScrollback(): void {}
 
 	requestRender(force = false): void {
 		if (!this.terminal.isTTY) {

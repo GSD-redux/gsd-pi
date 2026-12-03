@@ -378,6 +378,17 @@ export const SettingsSchema = Type.Object(
 				description: "Prompt cache TTL. long survives gaps longer than five minutes.",
 			}),
 		),
+		timestampFormat: Type.Optional(
+			Type.Union([Type.Literal("date-time-iso"), Type.Literal("date-time-us")], {
+				description: "Clock format shown on chat timestamps.",
+			}),
+		),
+		respectGitignoreInPicker: Type.Optional(
+			Type.Boolean({
+				description: "File picker omits gitignored paths.",
+				default: true,
+			}),
+		),
 		memory: Type.Optional(
 			Type.Object({
 				enabled: Type.Optional(Type.Boolean()),
@@ -560,6 +571,7 @@ export type TuiMode = NonNullable<SettingsInput["tuiMode"]>;
 export type CacheWarmingMode = NonNullable<SettingsInput["cacheWarming"]>;
 export type AdaptiveTuiMode = "auto" | "chat" | "workflow" | "validation" | "debug" | "compact";
 export type CacheRetentionSetting = "none" | "short" | "long";
+export type TimestampFormat = "date-time-iso" | "date-time-us";
 export interface MemorySettings {
 	enabled?: boolean;
 	maxRolloutsPerStartup?: number;
