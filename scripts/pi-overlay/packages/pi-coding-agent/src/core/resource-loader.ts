@@ -498,6 +498,11 @@ export class DefaultResourceLoader implements ResourceLoader {
 		return this.appendSystemPrompt;
 	}
 
+	/** Path metadata collected while skills, prompts, and themes load. */
+	getPathMetadata(): Map<string, PathMetadata> {
+		return this.resourceMetadataByPath;
+	}
+
 	getAppendSystemPromptSources(): Array<{ path: string }> {
 		return this.appendSystemPromptSourcePaths.map((path) => ({ path }));
 	}

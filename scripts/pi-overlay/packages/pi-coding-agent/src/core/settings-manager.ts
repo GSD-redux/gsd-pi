@@ -868,6 +868,26 @@ export class SettingsManager {
 		this.save();
 	}
 
+	getTimestampFormat(): "date-time-iso" | "date-time-us" {
+		return this.settings.timestampFormat ?? "date-time-iso";
+	}
+
+	setTimestampFormat(format: "date-time-iso" | "date-time-us"): void {
+		this.globalSettings.timestampFormat = format;
+		this.markModified("timestampFormat");
+		this.save();
+	}
+
+	getRespectGitignoreInPicker(): boolean {
+		return this.settings.respectGitignoreInPicker ?? true;
+	}
+
+	setRespectGitignoreInPicker(value: boolean): void {
+		this.globalSettings.respectGitignoreInPicker = value;
+		this.markModified("respectGitignoreInPicker");
+		this.save();
+	}
+
 	getMemorySettings(): Required<MemorySettings> {
 		return {
 			enabled: this.settings.memory?.enabled ?? false,

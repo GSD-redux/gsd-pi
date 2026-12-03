@@ -92,6 +92,40 @@ test('settings schema keeps the GSD fields the host reads', () => {
   assert.match(result.content, /adaptiveMode: Type.Optional/)
 })
 
+test('settings schema keeps timestamp and gitignore picker fields on an already-ported file', () => {
+  const source = [
+    '\t\tcacheRetention: Type.Optional(',
+    '\t\t\tType.Union([Type.Literal("none"), Type.Literal("short"), Type.Literal("long")], {',
+    '\t\t\t\tdescription: "Prompt cache TTL. long survives gaps longer than five minutes.",',
+    '\t\t\t}),',
+    '\t\t),',
+    'export type AdaptiveTuiMode = "auto" | "chat" | "workflow" | "validation" | "debug" | "compact";',
+    'export type CacheRetentionSetting = "none" | "short" | "long";',
+  ].join('\n')
+  const result = portSettingsSchema(source)
+  assert.equal(result.applied, true)
+  assert.match(result.content, /respectGitignoreInPicker:/)
+  assert.match(result.content, /export type TimestampFormat/)
+})
+
+test('settings manager keeps picker accessors when cache retention is already ported', () => {
+  const source = [
+    'getCacheRetention(): CacheRetentionSetting | undefined {',
+    '\treturn this.settings.cacheRetention;',
+    '}',
+    '\tsetAdaptiveMode(mode: AdaptiveTuiMode): void {',
+    '\t\tif (!this.globalSettings.terminal) this.globalSettings.terminal = {};',
+    '\t\tthis.globalSettings.terminal.adaptiveMode = mode;',
+    '\t\tthis.markModified("terminal", "adaptiveMode");',
+    '\t\tthis.save();',
+    '\t}',
+  ].join('\n')
+  const result = portSettingsManager(source)
+  assert.equal(result.applied, true)
+  assert.match(result.content, /getRespectGitignoreInPicker\(/)
+  assert.match(result.content, /getTimestampFormat\(/)
+})
+
 test('settings manager exposes cache, adaptive mode, memory, and fallback', () => {
   const source = [
     '\tTuiMode,',

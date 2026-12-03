@@ -187,6 +187,25 @@ export class TuiMainScreen extends TuiBase implements TUI {
 		this.baseContentLineCount = 0;
 	}
 
+	override retireScreenToScrollback(): void {
+		if (this.stopped || this.terminal.isTTY === false) return;
+		if (this.previousLines.length === 0 && this.forcedRenderBaseLines === undefined) return;
+
+		const lines = this.terminal.rows;
+		let output = "\x1b[?2026h";
+		output += `\x1b[${lines};1H`;
+		output += "\n".repeat(lines);
+		if (this.previousKittyImageIds.size > 0) {
+			output += this.deleteKittyImages(this.previousKittyImageIds);
+		}
+		output += "\x1b[?2026l";
+		this.terminal.write(output);
+
+		this.previousKittyImageIds = new Set();
+		this.resetRenderState();
+		this.requestRender();
+	}
+
 	protected override beforeTerminalStop(options: TuiStopOptions): void {
 		if (options.preserveScreen || this.previousLines.length === 0) return;
 		this.terminal.write(" ");

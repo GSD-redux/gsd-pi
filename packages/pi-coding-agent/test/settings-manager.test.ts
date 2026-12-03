@@ -283,6 +283,27 @@ describe("SettingsManager", () => {
 		});
 	});
 
+	describe("timestamp and gitignore picker", () => {
+		it("defaults the clock to ISO and the picker to gitignore-aware", () => {
+			const manager = SettingsManager.create(projectDir, agentDir);
+			expect(manager.getTimestampFormat()).toBe("date-time-iso");
+			expect(manager.getRespectGitignoreInPicker()).toBe(true);
+		});
+
+		it("persists timestamp format and gitignore picker settings", async () => {
+			const manager = SettingsManager.create(projectDir, agentDir);
+			manager.setTimestampFormat("date-time-us");
+			manager.setRespectGitignoreInPicker(false);
+			expect(manager.getTimestampFormat()).toBe("date-time-us");
+			expect(manager.getRespectGitignoreInPicker()).toBe(false);
+			await manager.flush();
+
+			const reloaded = SettingsManager.create(projectDir, agentDir);
+			expect(reloaded.getTimestampFormat()).toBe("date-time-us");
+			expect(reloaded.getRespectGitignoreInPicker()).toBe(false);
+		});
+	});
+
 	describe("cacheRetention", () => {
 		it("should default to undefined (provider default 'short')", () => {
 			const manager = SettingsManager.create(projectDir, agentDir);
