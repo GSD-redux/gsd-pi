@@ -71,12 +71,19 @@ HEAD `43033bb9`; top 5 by leverage planned per the non-interactive rule).
 | 048 | Route memory-extractor secrets through shared `redactSecrets` | P1 | S | — | TODO |
 | 049 | Prefer lifecycle authority on task staging and stuck milestone recovery | P1 | M | — | TODO |
 | 050 | Stop O(milestones) scans per Projection Work row during drain | P2 | S | — | TODO |
+| 051 | End dual-write — lifecycle-only cutover (proper route, multi-wave) | P0 | L | 049 for Wave A | TODO |
 
 Plans **046–050** added 2026-12-03 from a standard full-repo audit at HEAD
 `c4073291` (correctness+security very thorough; other categories medium;
 direction separate). The session was non-interactive, so the top findings by
 leverage were planned by default. Research plans 040–044 and program 045 remain
 as previously recorded and are **not** re-planned here.
+
+Plan **051** added 2026-12-03 after maintainer direction: **no dual-write**;
+take the proper lifecycle cutover rather than sealed dual-write. Program is
+wave-sequenced (read monopoly → projection monopoly → stop hierarchy status
+UPDATE → delete dual-write machinery). Do not collapse Wave C/D into a single
+“delete dual-write” PR.
 
 All of 009–017 implemented, tested, and committed on branch `chore/audit-fixes-009-017`
 (2026-07-01). Notable deviations recorded in the plan files: 009 skipped the
@@ -113,8 +120,13 @@ previously-orphaned `message-batcher.test.js` into the daemon test script.
 - **046–050 (2026-12-03)**: all independent of each other. Recommended order by
   priority then leverage: **046 → 047 → 048 → 049 → 050**. 047 and 048 are both
   security follow-through on authority/persistence; 049 is correctness on the
-  lifecycle strangler (do not expand into Removal Gate deletion). 050 is pure
-  perf on `projection-worker.ts` and must not grow into flush redesign.
+  lifecycle strangler. 050 is pure perf on `projection-worker.ts` and must not
+  grow into flush redesign.
+- **051 (2026-12-03)**: **P0 program**. Depends on **049** as Wave A starter
+  (fold 049 into 051a if executing as one branch). Waves A→B→C→D are strict;
+  C is where dual-write **stops**; D deletes the machinery. Orthogonal to
+  046–048 and 050 (those may land in parallel). Supersedes the soft advice to
+  “seal dual-write forever.”
 
 ## Findings surviving verification but NOT planned this round
 
@@ -215,10 +227,11 @@ build-everything plan. Effort estimates are coarse.
 
 ### Updated 2026-12-03 (HEAD `c4073291`)
 
-1. **Close ADR-046 dual-lifecycle / Removal Gates** — highest product direction.
-   D012 + auto epoch cutover landed; legacy status still dual-written and used
-   in places (plan 049 is a surgical read fix only). Full Removal Gate program
-   remains L and must follow dossier evidence, not calendar age.
+1. **End dual-write (plan 051)** — maintainer-selected proper route. Not sealed
+   dual-write. Sequence: read monopoly → projection monopoly → stop hierarchy
+   `status` UPDATEs → delete dual-write/shadow-refuse. Plan 049 is Wave A. Map
+   dossier Removal Gates to “blocks dual-write end?” before Wave C; do not block
+   on unrelated gates.
 2. **Lifecycle Kernel + shared closeout / conversation domain** — still
    "Not yet" in ADR-046; research 040–044 maps the foundation. Do not invent
    product features that create a second lifecycle.
@@ -264,9 +277,14 @@ build-everything plan. Effort estimates are coarse.
 
 ### Rejected / downgraded in the 2026-12-03 audit
 
+- **Sealed dual-write forever** (advisor suggestion 2026-12-03): **rejected by
+  maintainer** — proper lifecycle-only cutover preferred (plan 051). Prior
+  failed cutover attempts are treated as execution/sequencing failures, not as
+  proof the goal is wrong.
 - **Unfinished ADR-046 cutover as a "bug"**: by design under Removal Gates /
-  `gate:lifecycle-shadow-no-cutover`. Concrete dual-read holes that fire today
-  were planned (049) or listed; the program itself is direction, not a defect.
+  `gate:lifecycle-shadow-no-cutover` until Waves A–D land. Concrete dual-read
+  holes that fire today were planned (049) or listed; ending dual-write is now
+  program 051, not a vibe.
 - **Stuck recovery fail-loud on legacy≠canonical without a receipt path fix**:
   refusing to hide mismatch is intentional; 049 only prefers lifecycle status
   *as the shadow input* when a lifecycle row exists — it does not delete the
