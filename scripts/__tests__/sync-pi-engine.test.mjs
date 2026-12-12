@@ -7,8 +7,9 @@ import test from 'node:test'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { syncDestination, applyPostVendorDeletes, applySeamImportRewrites } = require('../sync-pi-engine.cjs')
+const { syncDestination, upstreamChanged, applyPostVendorDeletes, applySeamImportRewrites } = require('../sync-pi-engine.cjs')
 const repo = join(import.meta.dirname, '..', '..')
+const { pinnedRef } = require('../pi-upstream.json')
 const pkgPath = join(repo, 'packages/pi-coding-agent/package.json')
 
 function runCli(args) {
@@ -29,7 +30,7 @@ test('dry-run exits 0 and leaves the coding-agent manifest alone', () => {
   const before = readFileSync(pkgPath)
   const result = runCli(['--dry-run'])
   assert.equal(result.status, 0, result.stderr)
-  assert.match(result.stdout, /v1\.6\.1/)
+  assert.equal(result.stdout.split('\n')[0], 'pin ' + pinnedRef)
   assert.match(result.stdout, /scripts\/pi-seam\.json/)
   assert.equal(readFileSync(pkgPath).equals(before), true)
   assert.match(readFileSync(pkgPath, 'utf8'), /"configDir": "\.gsd"/)
@@ -115,7 +116,7 @@ test('an external dest uses the override checkout and does not touch the repo ma
     writeFileSync(join(upstream, 'packages/coding-agent/src/keep.ts'), 'keep\n')
     git(['add', '.'])
     git(['commit', '-m', 'pin'])
-    git(['tag', 'v1.6.1'])
+    git(['tag', pinnedRef])
     const result = spawnSync(process.execPath, ['scripts/sync-pi-engine.cjs', '--dest', dest], {
       cwd: repo,
       encoding: 'utf8',
@@ -124,6 +125,14 @@ test('an external dest uses the override checkout and does not touch the repo ma
     assert.equal(result.status, 0, result.stderr)
     const aiPath = join(dest, 'packages', 'pi-ai', 'package.json')
     const codingPath = join(dest, 'packages', 'pi-coding-agent', 'package.json')
+    for (const file of [
+      'packages/pi-ai/src/utils/agent-shim.ts',
+      'packages/pi-coding-agent/src/core/extensions/types.ts',
+      'packages/pi-coding-agent/src/core/extensions/before-agent-start-context.ts',
+      'packages/pi-coding-agent/src/theme/theme.ts',
+    ]) {
+      assert.deepEqual(readFileSync(join(dest, file)), readFileSync(join(repo, file)), file)
+    }
     const ai = JSON.parse(readFileSync(aiPath, 'utf8'))
     const coding = JSON.parse(readFileSync(codingPath, 'utf8'))
     assert.equal(ai.name, '@gsd/pi-ai')
@@ -155,7 +164,7 @@ test('--ref that is not the fixture tag exits non-zero and leaves the manifest a
     }
     git(['add', '.'])
     git(['commit', '-m', 'pin'])
-    git(['tag', 'v1.6.1'])
+    git(['tag', pinnedRef])
     const result = spawnSync(process.execPath, ['scripts/sync-pi-engine.cjs', '--dest', dest, '--ref', 'v9.9.9'], {
       cwd: repo,
       encoding: 'utf8',
@@ -226,4 +235,23 @@ test('savedPackage supplies .gsd when the destination has no manifest', () => {
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('new upstream releases flag changes to overlaid files, including relocated themes', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'pi-review-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const pinned = join(root, 'pinned')
+  const next = join(root, 'next')
+  const theme = 'src/modes/interactive/theme/theme.ts'
+  for (const dir of [pinned, next]) {
+    mkdirSync(join(dir, 'src/modes/interactive/theme'), { recursive: true })
+    writeFileSync(join(dir, theme), 'same')
+  }
+  assert.equal(upstreamChanged(pinned, next, 'src/theme/theme.ts'), false)
+  assert.equal(upstreamChanged(pinned, next, 'src/host-only.ts'), false)
+  writeFileSync(join(next, theme), 'new')
+  assert.equal(upstreamChanged(pinned, next, 'src/theme/theme.ts'), true)
+  rmSync(join(next, theme))
+  assert.equal(upstreamChanged(pinned, next, 'src/theme/theme.ts'), true)
+  assert.equal(upstreamChanged(next, pinned, 'src/theme/theme.ts'), true)
 })

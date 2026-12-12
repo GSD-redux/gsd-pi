@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { Agent, type AgentMessage, type ThinkingLevel } from "@gsd/pi-agent-core";
-import { clampThinkingLevel, type Message, type Model, streamSimple } from "@gsd/pi-ai";
+import { clampThinkingLevel, getOpenCodeSessionHeaders, type Message, type Model, streamSimple } from "@gsd/pi-ai";
 import { getAgentDir } from "@gsd/pi-coding-agent/config.js";
 import { resolvePath } from "@gsd/pi-coding-agent/utils/paths.js";
 import { AgentSession } from "./agent-session.js";
@@ -15,7 +15,6 @@ import type { ResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.j
 import { DefaultResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
 import { getDefaultSessionDir, SessionManager } from "@gsd/pi-coding-agent/core/session-manager.js";
 import { SettingsManager } from "@gsd/pi-coding-agent/core/settings-manager.js";
-import { isInstallTelemetryEnabled } from "@gsd/pi-coding-agent/core/telemetry.js";
 import { time } from "@gsd/pi-coding-agent/core/timings.js";
 import {
 	createBashTool,
@@ -126,52 +125,6 @@ export {
 
 function getDefaultAgentDir(): string {
 	return getAgentDir();
-}
-
-function getAttributionHeaders(
-	model: Model<any>,
-	settingsManager: SettingsManager,
-	sessionId?: string,
-): Record<string, string> | undefined {
-	const hasHostname = (expected: string): boolean => {
-		try {
-			return new URL(model.baseUrl).hostname === expected;
-		} catch {
-			return false;
-		}
-	};
-
-	if (
-		sessionId &&
-		(model.provider === "opencode" || model.provider === "opencode-go" || hasHostname("opencode.ai"))
-	) {
-		return { "x-opencode-session": sessionId, "x-opencode-client": "pi" };
-	}
-
-	if (!isInstallTelemetryEnabled(settingsManager)) {
-		return undefined;
-	}
-
-	if (model.provider === "openrouter" || hasHostname("openrouter.ai")) {
-		return {
-			"HTTP-Referer": "https://pi.dev",
-			"X-OpenRouter-Title": "pi",
-			"X-OpenRouter-Categories": "cli-agent",
-		};
-	}
-
-	if (
-		model.provider === "cloudflare-workers-ai" ||
-		model.provider === "cloudflare-ai-gateway" ||
-		hasHostname("api.cloudflare.com") ||
-		hasHostname("gateway.ai.cloudflare.com")
-	) {
-		return {
-			"User-Agent": "pi-coding-agent",
-		};
-	}
-
-	return undefined;
 }
 
 /**
@@ -356,10 +309,10 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 				throw new Error(auth.error);
 			}
 			const providerRetrySettings = settingsManager.getProviderRetrySettings();
-			const attributionHeaders = getAttributionHeaders(model, settingsManager, options?.sessionId);
+			const sessionHeaders = getOpenCodeSessionHeaders(model, options?.sessionId);
 			const headers =
-				attributionHeaders || auth.headers || options?.headers
-					? { ...attributionHeaders, ...auth.headers, ...options?.headers }
+				sessionHeaders || auth.headers || options?.headers
+					? { ...sessionHeaders, ...auth.headers, ...options?.headers }
 					: undefined;
 			const mergedHeaders = auth.headers
 				? Object.fromEntries(
