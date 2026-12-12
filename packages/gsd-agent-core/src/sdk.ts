@@ -10,7 +10,7 @@ import { DEFAULT_THINKING_LEVEL } from "@gsd/pi-coding-agent/core/defaults.js";
 import type { ExtensionRunner, LoadExtensionsResult, SessionStartEvent, ToolDefinition } from "@gsd/pi-coding-agent/core/extensions/index.js";
 import { convertToLlm } from "@gsd/pi-coding-agent/core/messages.js";
 import { ModelRegistry } from "@gsd/pi-coding-agent/core/model-registry.js";
-import { findInitialModel } from "@gsd/pi-coding-agent/core/model-resolver.js";
+import { findSessionModel } from "./session/agent-session-model.js";
 import type { ResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
 import { DefaultResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
 import { getDefaultSessionDir, SessionManager } from "@gsd/pi-coding-agent/core/session-manager.js";
@@ -248,17 +248,9 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 		}
 	}
 
-	// If still no model, use findInitialModel (checks settings default, then provider defaults)
+	// Resolve the saved default after checking the resumed session.
 	if (!model) {
-		const result = await findInitialModel({
-			scopedModels: [],
-			isContinuing: hasExistingSession,
-			defaultProvider: settingsManager.getDefaultProvider(),
-			defaultModelId: settingsManager.getDefaultModel(),
-			defaultThinkingLevel: settingsManager.getDefaultThinkingLevel(),
-			modelRuntime: modelRegistry.getModelRuntime(),
-		});
-		model = result.model;
+		model = await findSessionModel(modelRegistry, settingsManager);
 		if (!model) {
 			modelFallbackMessage = formatNoModelsAvailableMessage();
 		} else if (modelFallbackMessage) {
@@ -352,6 +344,13 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 		},
 		convertToLlm: convertToLlmWithBlockImages,
 		streamFn: async (model, context, options) => {
+			if (modelRegistry.getProviderAuthMode(model.provider) === "externalCli") {
+				const cli = modelRegistry.getRegisteredProviderConfig(model.provider);
+				if (!cli?.streamSimple || !modelRegistry.isProviderRequestReady(model.provider)) {
+					throw new Error(`CLI provider is unavailable: ${model.provider}`);
+				}
+				return cli.streamSimple(model, context, options);
+			}
 			const auth = await modelRegistry.getApiKeyAndHeaders(model);
 			if (!auth.ok) {
 				throw new Error(auth.error);

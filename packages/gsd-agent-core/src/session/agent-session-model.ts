@@ -9,6 +9,29 @@ import type { ModelCycleResult } from "./agent-session-types.js";
 import { THINKING_LEVELS } from "./agent-session-types.js";
 import type { AgentSessionHost } from "./agent-session-host.js";
 
+// CLI sign-in belongs to the extension. Pi's credential snapshot only sees stored keys and OAuth.
+export async function findSessionModel(
+	registry: AgentSessionHost["modelRegistry"],
+	settings: AgentSessionHost["settingsManager"],
+) {
+	const defaultProvider = settings.getDefaultProvider();
+	const defaultModelId = settings.getDefaultModel();
+	if (defaultProvider && defaultModelId && registry.getProviderAuthMode(defaultProvider) === "externalCli") {
+		await registry.settleProviderReadiness(defaultProvider);
+		const model = registry.find(defaultProvider, defaultModelId);
+		return model && registry.hasConfiguredAuth(model) ? model : undefined;
+	}
+	const result = await findInitialModel({
+		scopedModels: [],
+		isContinuing: false,
+		defaultProvider,
+		defaultModelId,
+		defaultThinkingLevel: settings.getDefaultThinkingLevel(),
+		modelRuntime: registry.getModelRuntime(),
+	});
+	return result.model;
+}
+
 export class AgentSessionModelModule {
 	constructor(readonly host: AgentSessionHost) {}
 
@@ -119,15 +142,7 @@ export class AgentSessionModelModule {
 		}
 
 		if (!resolved) {
-			const result = await findInitialModel({
-				scopedModels: [],
-				isContinuing: false,
-				defaultProvider: this.host.settingsManager.getDefaultProvider(),
-				defaultModelId: this.host.settingsManager.getDefaultModel(),
-				defaultThinkingLevel: this.host.settingsManager.getDefaultThinkingLevel(),
-				modelRuntime: this.host.modelRegistry.getModelRuntime(),
-			});
-			resolved = result.model;
+			resolved = await findSessionModel(this.host.modelRegistry, this.host.settingsManager);
 		}
 
 		// The registry lookup above can await — re-check so a model selected

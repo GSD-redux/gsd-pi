@@ -321,6 +321,7 @@ describe("AgentSessionModelModule — repairPlaceholderModel (#2782)", () => {
           configuredModel && configuredModel.provider === provider && configuredModel.id === id
             ? configuredModel
             : undefined,
+        getProviderAuthMode: () => "none",
         getAvailable: () => (configuredModel ? [configuredModel] : []),
         hasConfiguredAuth: () => true,
         getModelRuntime: () => ({
