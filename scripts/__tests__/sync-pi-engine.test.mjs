@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, symlinkSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, symlinkSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -281,4 +281,55 @@ test('a moved upstream tag cannot replace the pinned commit', (t) => {
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /does not match pinned commit/)
   assert.equal(existsSync(dest), false)
+})
+
+function cloneFixture(t, repository, tag) {
+  const root = mkdtempSync(join(tmpdir(), 'pi-clone-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const fixture = join(root, 'fixture')
+  const temp = join(root, 'tmp')
+  mkdirSync(join(fixture, 'scripts'), { recursive: true })
+  mkdirSync(temp)
+  for (const file of ['sync-pi-engine.cjs', 'vendor-pi.cjs', 'check-pi-overlay-snapshot.cjs', 'pi-seam.json']) {
+    copyFileSync(join(repo, 'scripts', file), join(fixture, 'scripts', file))
+  }
+  for (const dir of ['packages', 'scripts/pi-overlay']) {
+    symlinkSync(join(repo, dir), join(fixture, dir), 'junction')
+  }
+  let pinnedCommit = '0'.repeat(40)
+  if (existsSync(repository)) {
+    const git = (...args) => execFileSync('git', args, { cwd: repository })
+    git('init', '-q')
+    for (const dir of Object.keys(require('../pi-upstream.json').packageMap)) {
+      mkdirSync(join(repository, dir), { recursive: true })
+      writeFileSync(join(repository, dir, 'package.json'), '{}\n')
+    }
+    git('add', '.')
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org', 'commit', '-qm', 'pin')
+    git('tag', pinnedRef)
+    git('tag', tag)
+    pinnedCommit = git('rev-parse', 'HEAD').toString().trim()
+  }
+  writeFileSync(join(fixture, 'scripts/pi-upstream.json'), JSON.stringify({ ...require('../pi-upstream.json'), repository, pinnedCommit }))
+  const result = spawnSync(process.execPath, ['scripts/sync-pi-engine.cjs', '--dest', join(root, 'dest'), '--ref', tag], {
+    cwd: fixture,
+    encoding: 'utf8',
+    env: { ...process.env, GSD_PI_UPSTREAM_ROOT: '', TMPDIR: temp },
+  })
+  return { result, leftovers: readdirSync(temp) }
+}
+
+test('sync removes both temporary clones after a successful run and keeps the source repository', (t) => {
+  const repository = mkdtempSync(join(tmpdir(), 'pi-clone-source-'))
+  t.after(() => rmSync(repository, { recursive: true, force: true }))
+  const { result, leftovers } = cloneFixture(t, repository, 'v9.9.9')
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(leftovers, [])
+  assert.equal(existsSync(join(repository, '.git')), true)
+})
+
+test('sync removes its temporary checkout when the clone fails', (t) => {
+  const { result, leftovers } = cloneFixture(t, join(tmpdir(), 'pi-clone-missing-source'), 'v9.9.9')
+  assert.notEqual(result.status, 0)
+  assert.deepEqual(leftovers, [])
 })

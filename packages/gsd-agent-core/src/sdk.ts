@@ -10,7 +10,7 @@ import { DEFAULT_THINKING_LEVEL } from "@gsd/pi-coding-agent/core/defaults.js";
 import type { ExtensionRunner, LoadExtensionsResult, SessionStartEvent, ToolDefinition } from "@gsd/pi-coding-agent/core/extensions/index.js";
 import { convertToLlm } from "@gsd/pi-coding-agent/core/messages.js";
 import { ModelRegistry, SessionManager, SettingsManager } from "@gsd/pi-coding-agent";
-import { findSessionModel } from "./session/agent-session-model.js";
+import { findSessionModel, savedCliModel } from "./session/agent-session-model.js";
 import type { ResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
 import { DefaultResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
 import { getDefaultSessionDir } from "@gsd/pi-coding-agent/core/session-manager.js";
@@ -204,7 +204,10 @@ export async function createAgentSession(options: CreateAgentSessionOptions = {}
 	if (!model) {
 		model = await findSessionModel(modelRegistry, settingsManager);
 		if (!model) {
-			modelFallbackMessage = formatNoModelsAvailableMessage();
+			const saved = savedCliModel(modelRegistry, settingsManager);
+			modelFallbackMessage = saved
+				? `Saved model ${saved.provider}/${saved.modelId} is unavailable. Use /model to choose another model.`
+				: formatNoModelsAvailableMessage();
 		} else if (modelFallbackMessage) {
 			modelFallbackMessage += `. Using ${model.provider}/${model.id}`;
 		}

@@ -108,7 +108,7 @@ function applyPostVendorDeletes(srcRoot, rels) {
   }
 }
 
-function selectUpstreamRoot(ref, repository, override = process.env.GSD_PI_UPSTREAM_ROOT) {
+function selectUpstreamRoot(ref, repository, override = process.env.GSD_PI_UPSTREAM_ROOT, owned = []) {
   if (override) {
     assertCacheAtRef(override, ref)
     return override
@@ -119,6 +119,7 @@ function selectUpstreamRoot(ref, repository, override = process.env.GSD_PI_UPSTR
     return cache
   } catch {
     const checkout = mkdtempSync(join(tmpdir(), 'pi-upstream-'))
+    owned.push(checkout)
     execFileSync('git', ['clone', '--depth', '1', '--branch', ref, '--', repository, checkout], { stdio: 'inherit' })
     assertCacheAtRef(checkout, ref)
     return checkout
@@ -183,8 +184,17 @@ function main() {
     process.exit(1)
   }
 
-  const upstreamRoot = selectUpstreamRoot(ref, config.repository)
-  const pinned = ref === config.pinnedRef ? null : selectUpstreamRoot(config.pinnedRef, config.repository, null)
+  const owned = []
+  try {
+    syncAll(opts, config, files, ref, owned)
+  } finally {
+    for (const dir of owned) rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+function syncAll(opts, config, files, ref, owned) {
+  const upstreamRoot = selectUpstreamRoot(ref, config.repository, undefined, owned)
+  const pinned = ref === config.pinnedRef ? null : selectUpstreamRoot(config.pinnedRef, config.repository, null, owned)
   const commit = assertCacheAtRef(pinned || upstreamRoot, config.pinnedRef)
   if (commit !== config.pinnedCommit) {
     throw new Error(`${config.pinnedRef} resolves to ${commit} and does not match pinned commit ${config.pinnedCommit}`)
