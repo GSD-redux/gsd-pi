@@ -314,7 +314,7 @@ function cloneFixture(t, repository, tag) {
   const result = spawnSync(process.execPath, ['scripts/sync-pi-engine.cjs', '--dest', join(root, 'dest'), '--ref', tag], {
     cwd: fixture,
     encoding: 'utf8',
-    env: { ...process.env, GSD_PI_UPSTREAM_ROOT: '', TMPDIR: temp },
+    env: { ...process.env, GSD_PI_UPSTREAM_ROOT: '', TMPDIR: temp, TEMP: temp, TMP: temp },
   })
   return { result, leftovers: readdirSync(temp) }
 }

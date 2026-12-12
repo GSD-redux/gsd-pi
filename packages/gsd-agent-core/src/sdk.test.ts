@@ -123,7 +123,7 @@ test("without a saved CLI model the startup message stays the generic one", asyn
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const env = { ...process.env };
   t.after(() => { process.env = env; });
-  process.env = Object.fromEntries(Object.entries(env).filter(([key]) => !/_API_KEY$|^(AWS|AZURE|GOOGLE)_/.test(key)));
+  process.env = { PATH: env.PATH, HOME: dir, USERPROFILE: dir };
   const authStorage = AuthStorage.inMemory();
   const registry = await ModelRegistry.inMemory(authStorage);
   await registry.refresh({ allowNetwork: false });
