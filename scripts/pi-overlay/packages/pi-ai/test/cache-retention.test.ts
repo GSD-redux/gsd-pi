@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { stream as streamAnthropic } from "../src/api/anthropic-messages.ts";
-import { stream as streamOpenAICompletions } from "../src/api/openai-completions.ts";
-import { stream as streamOpenAIResponses } from "../src/api/openai-responses.ts";
-import { getModel, normalizeContext, stream } from "../src/compat.ts";
-import { MODELS } from "../src/models.generated.ts";
-import type { Model } from "../src/types.ts";
+import { stream as streamAnthropic } from "../src/api/anthropic-messages.js";
+import { stream as streamOpenAICompletions } from "../src/api/openai-completions.js";
+import { stream as streamOpenAIResponses } from "../src/api/openai-responses.js";
+import { getModel, normalizeContext, stream } from "../src/compat.js";
+import { MODELS } from "../src/models.generated.js";
+import type { Model } from "../src/types.js";
 
 class PayloadCaptured extends Error {
 	constructor() {

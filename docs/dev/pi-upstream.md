@@ -4,7 +4,7 @@ GSD vendors the [earendil-works/pi](https://github.com/earendil-works/pi) monore
 
 **Overlay policy (2026-05-26):** Vendored pi is **upstream + allowlisted deltas**, not pristine upstream. See [ADR-010 amendment](./ADR-010-pi-clean-seam-architecture.md) and the executable checklist in [pi-overlay-execution-plan.md](./pi-overlay-execution-plan.md).
 
-## Current status (Phase 2 complete)
+## Current design
 
 | Item | Value |
 |---|---|
@@ -31,6 +31,10 @@ See [`scripts/pi-upstream.json`](../../scripts/pi-upstream.json):
 | `packages/ai` | `@gsd/pi-ai` |
 | `packages/tui` | `@gsd/pi-tui` |
 | `packages/coding-agent` | `@gsd/pi-coding-agent` |
+| `packages/schema` | `@gsd/pi-schema` |
+| `packages/telemetry` | `@gsd/pi-telemetry` |
+| `packages/mcp` | `@gsd/pi-mcp` |
+| `packages/codemode` | `@gsd/pi-codemode` |
 
 Protected from vendor overwrite: `packages/gsd-agent-core`, `packages/gsd-agent-modes`.
 
@@ -42,6 +46,7 @@ Protected from vendor overwrite: `packages/gsd-agent-core`, `packages/gsd-agent-
 npm run build:pi
 npm run verify:pi-boundary
 npm run verify:pi-patches
+npm run verify:pi-engine
 npm run test:pi-claude-schemas
 npm run test:smoke
 ```
@@ -89,7 +94,9 @@ pnpm run typecheck:extensions
 node --import tsx --test packages/gsd-agent-core/src/{agent-session,sdk}.test.ts src/tests/{model-registry-settle-readiness,provider-cli-readiness-all-models}.test.ts
 ```
 
-Repeat the pinned sync and install on a disposable checkout. Compare all eight source trees and package manifests with the reviewed checkout before shipping. Run the schema and smoke checks above too. The next step toward removing the overlay is to replace deep imports with public Pi APIs one subsystem at a time. Start with model and session handling and retain the SDK test as the acceptance check.
+Run `pnpm run verify:pi-engine` after updating the pin. It runs the sync and installer in a temporary directory, then compares source, tests, catalogs, schemas, install locks and package manifests for all eight packages. The fast CI checks run this command too. A tag that resolves to a different commit fails before staging.
+
+The read-only [Check Pi upstream workflow](../../.github/workflows/pi-upstream.yml) runs on Mondays at 09:23 UTC and on manual dispatch. If npm latest differs from the pin, the job reports the candidate and stages it to list conflicts. A failed job calls for review. It never updates the pin, pushes code or opens a pull request. Use the steps above to review the candidate and remove overrides that now match upstream.
 
 `scripts/vendor-pi.cjs`, `scripts/vendor-pi-deps.cjs`, and `scripts/vendor-pi-coding-agent-core.cjs` are not the upgrade path. Do not run them when the cache was fetched at a tag other than the pinned ref. A mismatched cache exits non-zero before copying.
 

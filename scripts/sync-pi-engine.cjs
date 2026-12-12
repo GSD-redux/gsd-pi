@@ -185,6 +185,10 @@ function main() {
 
   const upstreamRoot = selectUpstreamRoot(ref, config.repository)
   const pinned = ref === config.pinnedRef ? null : selectUpstreamRoot(config.pinnedRef, config.repository, null)
+  const commit = assertCacheAtRef(pinned || upstreamRoot, config.pinnedRef)
+  if (commit !== config.pinnedCommit) {
+    throw new Error(`${config.pinnedRef} resolves to ${commit} and does not match pinned commit ${config.pinnedCommit}`)
+  }
   const conflicts = []
   const destRoot = resolve(opts.dest)
   const overlayRoot = join(ROOT, config.overlayDir || 'scripts/pi-overlay')

@@ -9,12 +9,11 @@ import { AuthStorage } from "@gsd/pi-coding-agent/core/auth-storage.js";
 import { DEFAULT_THINKING_LEVEL } from "@gsd/pi-coding-agent/core/defaults.js";
 import type { ExtensionRunner, LoadExtensionsResult, SessionStartEvent, ToolDefinition } from "@gsd/pi-coding-agent/core/extensions/index.js";
 import { convertToLlm } from "@gsd/pi-coding-agent/core/messages.js";
-import { ModelRegistry } from "@gsd/pi-coding-agent/core/model-registry.js";
+import { ModelRegistry, SessionManager, SettingsManager } from "@gsd/pi-coding-agent";
 import { findSessionModel } from "./session/agent-session-model.js";
 import type { ResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
 import { DefaultResourceLoader } from "@gsd/pi-coding-agent/core/resource-loader.js";
-import { getDefaultSessionDir, SessionManager } from "@gsd/pi-coding-agent/core/session-manager.js";
-import { SettingsManager } from "@gsd/pi-coding-agent/core/settings-manager.js";
+import { getDefaultSessionDir } from "@gsd/pi-coding-agent/core/session-manager.js";
 import { time } from "@gsd/pi-coding-agent/core/timings.js";
 import {
 	createBashTool,

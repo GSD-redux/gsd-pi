@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, symlinkSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -117,8 +117,19 @@ test('an external dest uses the override checkout and does not touch the repo ma
     git(['add', '.'])
     git(['commit', '-m', 'pin'])
     git(['tag', pinnedRef])
+    // Exercise the CLI against the fixture's own pin, leaving the real manifest intact.
+    const fixture = join(upstream, 'fixture')
+    mkdirSync(join(fixture, 'scripts'), { recursive: true })
+    for (const file of ['sync-pi-engine.cjs', 'vendor-pi.cjs', 'check-pi-overlay-snapshot.cjs', 'pi-seam.json']) {
+      copyFileSync(join(repo, 'scripts', file), join(fixture, 'scripts', file))
+    }
+    for (const dir of ['packages', 'scripts/pi-overlay']) {
+      symlinkSync(join(repo, dir), join(fixture, dir), 'junction')
+    }
+    const pinnedCommit = git(['rev-parse', 'HEAD']).toString().trim()
+    writeFileSync(join(fixture, 'scripts/pi-upstream.json'), JSON.stringify({ ...require('../pi-upstream.json'), pinnedCommit }))
     const result = spawnSync(process.execPath, ['scripts/sync-pi-engine.cjs', '--dest', dest], {
-      cwd: repo,
+      cwd: fixture,
       encoding: 'utf8',
       env: { ...process.env, GSD_PI_UPSTREAM_ROOT: upstream },
     })
@@ -254,4 +265,20 @@ test('new upstream releases flag changes to overlaid files, including relocated 
   rmSync(join(next, theme))
   assert.equal(upstreamChanged(pinned, next, 'src/theme/theme.ts'), true)
   assert.equal(upstreamChanged(next, pinned, 'src/theme/theme.ts'), true)
+})
+
+test('a moved upstream tag cannot replace the pinned commit', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'pi-tag-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const git = (...args) => execFileSync('git', args, { cwd: root })
+  git('init', '-q')
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org', 'commit', '--allow-empty', '-qm', 'other release')
+  git('tag', pinnedRef)
+  const dest = join(root, 'staged')
+  const result = spawnSync(process.execPath, ['scripts/sync-pi-engine.cjs', '--dest', dest], {
+    cwd: repo, encoding: 'utf8', env: { ...process.env, GSD_PI_UPSTREAM_ROOT: root },
+  })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /does not match pinned commit/)
+  assert.equal(existsSync(dest), false)
 })

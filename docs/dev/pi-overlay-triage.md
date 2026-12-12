@@ -24,7 +24,6 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-ai/src/oauth-gsd-compat.ts` | keep-overlay | Descriptor-only OAuth catalog for onboarding/login availability (xAI + peers); login via ModelRuntime | no |
 | `packages/pi-ai/src/oauth.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/api-family.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-ai/src/providers/compat-schema.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/data/**` | keep-overlay | GSD host overlay for v1.6.1 pin | no |
 | `packages/pi-ai/src/providers/data/.manifest.json` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/data/amazon-bedrock.json` | keep-overlay | v1.6.1 pin port or GSD-only | no |
@@ -74,11 +73,8 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-ai/src/providers/fake.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/faux.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/gsd-fake.ts` | keep-overlay | E2E fake provider factory for GSD_FAKE_LLM_TRANSCRIPT | no |
-| `packages/pi-ai/src/providers/model-schema.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/provider-capabilities.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-ai/src/providers/schema-builders.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/providers/transform-messages.ts` | keep-overlay | GSD message conversion used by provider adapters | no |
-| `packages/pi-ai/src/telemetry.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/tool-result-content.ts` | keep-overlay | Tool content compatibility | no |
 | `packages/pi-ai/src/types.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/src/utils/agent-shim.ts` | keep-overlay | Agent loop compatibility | no |
@@ -98,8 +94,6 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-ai/test/identity.test.ts` | keep-overlay | Locks the user-agent to the v1.6.1 engine pin | no |
 | `packages/pi-ai/test/google-shared-convert-tools.test.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-ai/test/openai-completions-empty-tools.test.ts` | keep-overlay | Skip Cloudflare gateway cases whose model is absent from the generated shard | no |
-| `packages/pi-ai/test/qwen-token-plan-models.test.ts` | keep-overlay | Individual text list matches the generated shard, which omits qwen4-max-preview | no |
-| `packages/pi-ai/test/together-models.test.ts` | keep-overlay | Skip Together gpt-oss-120b until the generated shard lists it | no |
 | `packages/pi-coding-agent/src/config.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/artifact-manager.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/auth-storage.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
@@ -123,10 +117,8 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-coding-agent/src/core/gsd-extension-types.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/gsd-seam-types.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/index.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/core/keybindings.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/lifecycle-hooks.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/local-model-check.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/core/mcp-servers.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/messages.ts` | keep-overlay | GSD handoff-briefing compaction summary wrap | no |
 | `packages/pi-coding-agent/src/core/model-discovery.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/model-registry.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
@@ -137,10 +129,8 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-coding-agent/src/core/package-manager.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/provider-display-names.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/provider-readiness.ts` | keep-overlay | GSD external-CLI settleReadiness / isReady policy | no |
-| `packages/pi-coding-agent/src/core/radius-mcp.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/resolve-config-value.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/resource-loader.ts` | keep-overlay | Restore extensionPathsTransform for installed extensions | no |
-| `packages/pi-coding-agent/src/core/session-cwd.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/session-manager.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/settings-diagnostics.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/settings-manager.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
@@ -148,7 +138,6 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-coding-agent/src/core/skill-directories.ts` | keep-overlay | Preserve GSD skill locations | no |
 | `packages/pi-coding-agent/src/core/skills.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/slash-commands.ts` | keep-overlay | browser-safe builtin command list (no config/fs import) | no |
-| `packages/pi-coding-agent/src/core/system-prompt.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/tools/bash-interceptor.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/core/tools/bash.ts` | keep-overlay | GSD timeout_ms schema and session env guards | no |
 | `packages/pi-coding-agent/src/core/tools/index.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
@@ -159,34 +148,15 @@ Overlay inventory for Pi v1.10.0. The v1.6.1 labels identify the migration that 
 | `packages/pi-coding-agent/src/core/tools/tool-compatibility-registry.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/experimental/source-resolver.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/extensions/codemode/**` | keep-overlay | GSD host overlay for v1.6.1 pin | no |
-| `packages/pi-coding-agent/src/extensions/codemode/execute.lazy.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/codemode/execute.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/codemode/index.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/extensions/codemode/renderer.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/codemode/tool.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/codemode/worker.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/extensions/llama/ui.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/extensions/mcp/**` | keep-overlay | GSD host overlay for v1.6.1 pin | no |
-| `packages/pi-coding-agent/src/extensions/mcp/cli.lazy.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/cli.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/config.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/index.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/log.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/oauth.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/resources.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/runtime.lazy.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/mcp/runtime.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/extensions/mcp/tools.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/extensions/mcp/ui.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/extensions/tool-search/tool.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/host-compat.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/index.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/theme/**` | keep-overlay | GSD host overlay for v1.6.1 pin | no |
-| `packages/pi-coding-agent/src/theme/dark.json` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/theme/light.json` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/theme/system-theme.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/theme/theme-controller.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
-| `packages/pi-coding-agent/src/theme/theme-schema.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/theme/theme-tokens.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/theme/theme.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
 | `packages/pi-coding-agent/src/types/highlight-js.d.ts` | keep-overlay | v1.6.1 pin port or GSD-only | no |
