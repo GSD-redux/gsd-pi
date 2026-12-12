@@ -33,7 +33,7 @@
     "build": "node ../../scripts/clean-package-dist.cjs && tsc -p tsconfig.json --incremental false"
   },
   "dependencies": {
-    "cross-spawn": "7.1.2",
+    "cross-spawn": "7.1.1",
     "@gsd/pi-schema": "workspace:*",
     "@sinclair/typebox": "^0.34.41"
   },
